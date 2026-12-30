@@ -2,7 +2,14 @@ import numpy as np
 import math
 
 
-def run_eps_greedy(graph, coef=1):
+def run_eps_greedy(graph, coef=None, *, epsilon=None):
+    """Accept an explicit exploration probability or the historical multiplier."""
+    if epsilon is not None and coef is not None:
+        raise ValueError("Specify epsilon or coef, not both")
+    if epsilon is None:
+        epsilon = 0.02 if coef is None else 0.1 * coef
+    if not 0 <= epsilon <= 1:
+        raise ValueError("epsilon must be between 0 and 1")
     sum_of_rewards = np.zeros(math.comb(graph.n - 2, graph.k))
     num_of_trigger = np.zeros(math.comb(graph.n - 2, graph.k))
     total_payoff = 0
@@ -13,7 +20,7 @@ def run_eps_greedy(graph, coef=1):
         best_intervention = []
         best_intervention_index = -1
         random_index = -1
-        if np.random.random() > 1 - 0.1 * coef:
+        if np.random.random() < epsilon:
             random_index = int(np.random.random() * len(sum_of_rewards))
         for j in range(np.power(graph.n - 2, graph.k)):
             intervened_indexes = []

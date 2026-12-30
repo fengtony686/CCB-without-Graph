@@ -36,7 +36,7 @@ def run_blm_ofu_unknown(graph):
     intervened_times = np.zeros(graph.num_parents_y)
     by = np.array([np.zeros(graph.num_parents_y)]).T
     for i in range(graphIdNum*graph.num_parents_y*2, graph.T):
-        if i >= 0 and correctList.count(True) >= graph.k:
+        if correctList.count(True) >= graph.k:
             inverse_m = np.linalg.inv(matrix_m)
             hat_theta_x = np.zeros(graph.num_parents_y)
             for j in range(graph.num_parents_y):
@@ -47,9 +47,7 @@ def run_blm_ofu_unknown(graph):
             rho = graph.compute_rho_ofu()
             best_intervention = find_best_intervention(graph, inverse_m, hat_theta_x, hat_theta_y, norm_matrix_mx, rho, correctList)
         else:
-            best_intervention = [i if correctList[i] else -1 for i in range(graph.num_parents_y)]
-            if -1 in best_intervention:
-                best_intervention.remove(-1)
+            best_intervention = [j for j, selected in enumerate(correctList) if selected]
         vy, y = graph.simulate(best_intervention)
         total_expected_payoff += graph.expect_y(best_intervention)
         if i % 100 == 99:
@@ -60,5 +58,5 @@ def run_blm_ofu_unknown(graph):
             intervened_times[int(j)] += 1
         for j in range(graph.num_parents_y):
             if j not in best_intervention:
-                matrix_mx[j] += vy[j]
+                matrix_mx[j] += vy[j, 0]
     return payoff_list, total_expected_payoff

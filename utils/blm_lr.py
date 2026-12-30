@@ -2,9 +2,7 @@ import numpy as np
 
 
 def find_best_intervention(graph, inverse_m, hat_theta_x, hat_theta_y, norm_matrix_mx, rho, correctList):
-    legalList = [i if correctList[i] else -1 for i in range(graph.num_parents_y)]
-    if -1 in legalList:
-        legalList.remove(-1)
+    legalList = [j for j, selected in enumerate(correctList) if selected]
     max_y = - 9999
     for i in range(graph.num_parents_y):
         hat_theta_x[i] = hat_theta_x[i] + rho / norm_matrix_mx[i] if norm_matrix_mx[i] > 0 else 1
@@ -78,9 +76,7 @@ def run_blm_lr_unknown(graph):
         if correctList.count(True) >= graph.k:
             best_intervention = find_best_intervention(graph, inverse_m, hat_theta_x, hat_theta_y, norm_matrix_mx, rho, correctList)
         else:
-            best_intervention = [i if correctList[i] else -1 for i in range(graph.num_parents_y)]
-            if -1 in best_intervention:
-                best_intervention.remove(-1)
+            best_intervention = [j for j, selected in enumerate(correctList) if selected]
         vy, y = graph.simulate(best_intervention)
         total_expected_payoff += graph.expect_y(best_intervention)
         if i % 100 == 99:
@@ -91,5 +87,5 @@ def run_blm_lr_unknown(graph):
             intervened_times[int(j)] += 1
         for j in range(graph.num_parents_y):
             if j not in best_intervention:
-                matrix_mx[j] += vy[j]
+                matrix_mx[j] += vy[j, 0]
     return payoff_list, total_expected_payoff
